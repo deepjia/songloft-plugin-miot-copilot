@@ -1,0 +1,23 @@
+{
+  "name": "智能音箱 Copilot",
+  "version": "0.3.6",
+  "description": "配合智能音箱（MIoT）使用。小爱优先，按需接管问答与 Home Assistant 任务，支持只观察不执行。",
+  "author": "deepjia",
+  "entryPath": "miot-copilot",
+  "main": "main.js",
+  "icon": "copilot-ai.svg",
+  "minHostVersion": "2.13.17",
+  "renderEngine": "webview",
+  "permissions": [
+    "storage",
+    "net",
+    "websocket",
+    "inter-plugin"
+  ],
+  "publicPaths": [
+    "/incoming"
+  ],
+  "homepage": "https://github.com/deepjia/songloft-plugin-miot-copilot",
+  "updateUrl": "https://raw.githubusercontent.com/deepjia/songloft-plugin-miot-copilot/main/plugin.json",
+  "download_url": "https://github.com/deepjia/songloft-plugin-miot-copilot/releases/download/v0.3.6/miot-copilot.jsplugin.zip"
+}

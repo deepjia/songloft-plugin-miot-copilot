@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>智能音箱 Copilot</title><link rel="stylesheet" href="static/style.css"></head>
+<body><main>
+<header><div class="logo" aria-hidden="true">__ICON__</div><div><b>智能音箱 Copilot</b><small>MIoT &nbsp; / &nbsp; __VERSION__</small></div><button id="refresh">刷新</button></header>
+<nav><button data-tab="overview">概览</button><button data-tab="routing">接管</button><button data-tab="home">设备</button><button data-tab="services">连接</button><button data-tab="lab">调试</button></nav>
+<div id="notice" role="status"></div>
+<section id="overview">
+<article class="hero"><span id="link">正在检查智能音箱…</span><h1 id="modeTitle">观察模式</h1><div id="subtitle"></div><div class="stats" id="stats"></div></article>
+<div class="line"><h2>最近对话</h2><button id="clear">清空</button></div>
+<div id="logs"></div></section>
+<section id="routing" hidden>
+<h2>何时接管</h2><article>
+<label>工作模式<select id="mode"><option value="observe">观察模式 · 仅记录</option><option value="wake">仅唤醒词</option><option value="fallback">仅自动兜底</option><option value="both">唤醒词 + 自动兜底</option></select></label>
+<div class="explain" id="modeHelp"></div>
+<details class="guide"><summary>四种模式有什么区别？</summary><div id="modeList">
+<b>观察模式</b><p>只记录判断结果。即使叫了「管家」或者小爱答不上来，Copilot 也不会出声。</p>
+<b>仅唤醒词</b><p>只有你主动叫「管家」才回答。普通问题即使小爱不会，也留给小爱。</p>
+<b>仅自动兜底</b><p>普通问题遇到小爱明确说不会时才补答。带唤醒词的指令会跳过。能否控制设备由下方的控制策略决定。</p>
+<b>唤醒词 + 自动兜底</b><p>叫「管家」直接接管，没叫时只在小爱明确失败后接管。</p>
+</div></details>
+<p>离开观察模式后，接管的问题会发给配置的模型。家庭请求还会携带授权设备的名称、房间和所查询的状态。原生操作可能仍由小爱执行。</p>
+<label>主动唤醒词<input id="wake"></label><label>保留不接管的前缀<input id="ignore"></label>
+<p>多个词用逗号隔开。句首匹配时，Copilot 在所有模式下都跳过，不指定由谁处理。</p>
+<label>小爱回答中明确表示失败的短语<textarea id="failures" rows="3"></textarea></label>
+<p>小爱可能已执行时跳过。天气、音乐和闹钟等原生指令不自动接管。</p>
+</article><h2>如何控制设备</h2><article>
+<p>工作模式决定何时接管。接管后，以下策略只作用于设备页允许控制的实体。</p><label>主动唤醒时<select id="wakeControl"><option value="read">仅查询</option><option value="confirm">确认后执行</option><option value="direct">直接执行</option></select></label><label>自动兜底时<select id="fallbackControl"><option value="read">仅查询</option><option value="confirm">确认后执行</option><option value="direct">直接执行</option></select></label>
+<div id="controlNote" class="explain"></div>
+<p>仅查询时不会发指令。确认后执行需要开启播报，并在同一音箱 30 秒内说「<span id="confirmPhrase"></span>」。仅自动兜底模式也能确认。</p>
+<p>直接执行会跳过语音确认。请先排除高风险开关和可能触发其他自动化的实体。</p>
+</article><h2>音箱与播报</h2><article>
+<div id="speakers"></div>
+<label class="toggle">保留最近三轮上下文 · 同音箱 90 秒<input type="checkbox" id="follow"></label>
+<label class="toggle">通过原音箱播报<input type="checkbox" id="tts"></label>
+<label>回答前的接管提示<select id="cueMode"><option value="all">主动唤醒和自动兜底</option><option value="fallback">仅自动兜底</option><option value="off">不提示</option></select></label>
+<label id="cueField">提示语<input id="cueText" maxlength="20" placeholder="AI 接管中。"></label>
+<div id="cueMethodField"><label>接管提示方式<select id="cueMethod">
+<option value="tts">直接 TTS 播报（试验）</option>
+<option value="single">单轮打断后播报</option>
+<option value="double">双轮打断后播报</option>
+</select></label><p class="explain" id="cueMethodNote"></p></div>
+<label class="toggle">无提示语时打断小爱<input type="checkbox" id="interrupt"></label>
+<p>只影响不播提示语的请求，例如确认或取消。观察、调试和关闭播报时不会打断或发声。</p>
+</article><button class="save primary">保存接管设置</button></section>
+<section id="home" hidden><div class="line"><h2>家庭设备</h2><button id="sync">同步 HA</button></div>
+<article><div id="summary"></div><p id="warning"></p><details><summary>Bemfa Cloud 同步名单</summary><div id="topics"></div></details>
+<label class="toggle">每天自动同步一次（HA 和 Bemfa）<input id="autoSync" type="checkbox"></label></article>
+<h2>默认权限</h2>
+<article><div class="line presets"><button id="allRead">全部仅查询</button><button id="allWrite">全部允许控制</button><button id="allDeny">全部排除</button></div>
+<div id="rules"></div><div class="explain" id="counts"></div>
+<p>这里的默认权限也适用于以后同步的新设备。米家和 Bemfa 设备都可通过 HA 操作，来源重叠时按米家规则。名称推测取更严格的权限。</p>
+<p>允许控制包含查询。传感器、窗帘和识别出的门锁、燃气等敏感设备最多只能查询。模型会收到可查设备的名称、房间、ID 和按需读取的状态。</p>
+<div id="policySummary"></div></article>
+<h2>单个设备例外</h2><p>只改需要特殊处理的设备，其余自动跟随默认权限。选择「跟随默认」即可撤销例外。</p>
+<input id="filter" type="search" placeholder="搜索房间、设备名或实体 ID">
+<div class="line"><select id="source"><option value="">全部设备</option><option value="exceptions">仅看例外</option><option value="native">米家集成</option><option value="bemfa">Bemfa 同步</option><option value="other">其他 HA</option><option value="read">可查询</option><option value="write">可控制</option><option value="deny">已排除</option></select><button id="resetOverrides">清除全部例外</button></div>
+<small id="matches"></small>
+<div id="entities"></div><button id="more" hidden>显示更多</button><button class="save primary">保存设备权限</button></section>
+<section id="services" hidden><h2>智能音箱 · MIoT</h2><article><div id="health"></div>
+<p id="linkHint" class="explain"></p>
+<details class="guide" id="miotGuide"><summary>如何配置「智能音箱」插件？</summary>
+<b>1. 选择要监听的音箱</b><p>在 Songloft 启用「智能音箱」，登录小米账号，进入「设备设置」，勾选要管理的音箱。</p>
+<b>2. 开启对话监听</b><p>在「智能音箱」开启「对话监听」并保存。轮询间隔建议先用 2 秒。想让接管更快可试 1 秒，轮询次数会翻倍。对小爱说「现在几点了」，确认对话记录出现这句话。</p>
+<b>3. 选好谁来回答</b><p>建议关闭「智能音箱」的「AI 对话」，保留对话监听。若希望 Copilot 响应「请问」「问一下」，请在「接管」页将它们从「保留不接管的前缀」移到「主动唤醒词」并保存。</p><p>若两个插件都用，请把「智能音箱」的触发词填入 Copilot 的保留前缀，避免同时开启无触发词问答或其他语音桥的自动兜底。</p>
+<b>4. 连接并验证</b><p>回到本页点「连接 Webhook」。已连接时无需重复操作。说一句「现在几点了」，刷新「概览」查看最近对话。显示「不接管」也说明转发成功。</p><p>首次使用建议先选「观察模式」。在本页配置模型，按需配置 HA，再到「接管」页选择工作模式和允许接管的音箱。</p>
+</details>
+<p>连接后，所监听的问答会转发给 Copilot。已有 Webhook 保持不变，卸载前请先断开 Copilot。仅当自动授权失败时才需填写并保存令牌。</p><label>Songloft 令牌（可选）<input type="password" autocomplete="new-password" id="speakerKey"></label><button id="connect">连接 Webhook</button></article>
+<h2>大模型</h2><article>
+<label>API 协议<select id="protocol"><option value="responses">OpenAI Responses</option><option value="chat_completions">OpenAI Chat Completions</option></select></label><label>接口地址（含 /v1）<input id="base"></label><label>API Key<input id="key" type="password" autocomplete="new-password"></label><label>模型名称<input id="model"></label><label>思考强度<select id="effort">
+<option value="">跟随模型默认值</option><option value="no_think">关闭思考 · no_think</option><option value="none">关闭思考 · none</option>
+<option value="minimal">极低 · minimal</option><option value="low">低 · low</option><option value="medium">中 · medium</option><option value="high">高 · high</option><option value="xhigh">极高 · xhigh</option></select></label>
+<p id="effortNote"></p><label>默认城市<input id="city"></label><label class="toggle">知识问答允许联网搜索<input type="checkbox" id="search"></label><p><span id="protocolNote"></span> 家庭设备功能需要模型支持工具调用。联网可能产生费用。</p></article>
+<h2>Home Assistant</h2><article><label>服务器地址<input id="ha" placeholder="http://homeassistant.local"></label><p>HTTP 默认端口为 80，无需写端口号。也可填写局域网 IP 地址，例如 http://192.0.2.10。</p><label>长期访问令牌<input type="password" id="token" autocomplete="new-password"></label><p>密钥保存在本机插件存储。留空保留，输入单个减号可清除。保存后到设备页同步并设置默认权限。</p></article><button class="save primary">保存连接设置</button></section>
+<section id="lab" hidden>
+<div id="labMenu"><h2>想测试哪种情况？</h2>
+<button id="manual" class="labChoice"><strong>测试唤醒词</strong><span>直接叫 Copilot，只需输入你说的话。</span></button>
+<button id="auto" class="labChoice"><strong>测试小爱兜底</strong><span>对比小爱已执行、不会处理、没有回答时的结果。</span></button>
+<p>两项测试都使用已保存的规则，不会改变工作模式。</p></div>
+<div id="labDetail" hidden>
+<button id="backLab">‹ 返回测试选择</button>
+<h2 id="labTitle"></h2><p id="labMode"></p>
+<article id="wakePanel"><label>带唤醒词的完整指令<textarea rows="2" id="wakeQ"></textarea></label><p id="qTip"></p></article>
+<div id="fallbackPanel">
+<article><label>① 你对音箱说了什么？<textarea rows="2" id="q">家里哪些窗户没关</textarea></label></article>
+<article id="answerPanel"><label>② 小爱怎么回答？<textarea rows="2" id="answer" placeholder="小爱没有回答时留空">这个我还不会</textarea></label>
+<p>点选一种回答，立即查看判断结果。</p>
+<div class="examples"><button data-reply="好的，已完成">已执行</button><button data-reply="这个我还不会">不会处理</button><button data-reply="">没有回答</button></div></article></div>
+
+<div class="line"><button id="test" class="primary">模拟接管判断</button><button id="preview">请求模型预览</button></div>
+<p id="previewNote"></p><div id="result" aria-live="polite"></div>
+</div></section>
+</main><script src="static/app.js"></script></body></html>

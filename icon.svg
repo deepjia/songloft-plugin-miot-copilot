@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>智能音箱 Copilot</title>
+  <!-- Modified Material Symbols speaker, Google LLC, Apache-2.0. Added AI badge. -->
+  <circle cx="128" cy="128" r="128" fill="#E3EEFF"/>
+  <g fill="#3B6FE0">
+    <rect x="66" y="52" width="92" height="148" rx="11" fill="none" stroke="#3B6FE0" stroke-width="17"/>
+    <circle cx="112" cy="88" r="15"/>
+    <circle cx="112" cy="151" r="24" fill="none" stroke="#3B6FE0" stroke-width="15"/>
+  </g>
+  <rect x="122" y="145" width="130" height="96" rx="32" fill="#153D95" stroke="#E3EEFF" stroke-width="8"/>
+  <path d="M148 216 165 170H170L187 216M155 201H180M211 170V216" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+</svg>
