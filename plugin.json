@@ -19,5 +19,8 @@
   ],
   "homepage": "https://github.com/deepjia/songloft-plugin-miot-copilot",
   "updateUrl": "https://raw.githubusercontent.com/deepjia/songloft-plugin-miot-copilot/main/plugin.json",
-  "download_url": "https://github.com/deepjia/songloft-plugin-miot-copilot/releases/download/v0.3.6/miot-copilot.jsplugin.zip"
+  "download_url": "https://github.com/deepjia/songloft-plugin-miot-copilot/releases/download/v0.3.6/miot-copilot.jsplugin.zip",
+  "entryHash": "eaf1f463bff2ccecc0ea44654cf447e55300a4deb781437e751d9434994f6afd",
+  "zipHash": "7bd5054aad178de5b28f413fa26883dc6fe5d37558c91ce06313ad16017dbc1d",
+  "releaseSource": "752f6569a98403ea4d2d445d69694c69cbf82dac"
 }
