@@ -4,6 +4,16 @@
 
 图标沿用「智能音箱」的配色，参考 Google Material Symbols 音箱图形，调整轮廓并添加 AI 标记。许可见 [material-icons.LICENSE](material-icons.LICENSE)。
 
+## 订阅插件源
+
+在 Songloft 的「设置 → JS 插件管理 → 插件商店 → 管理订阅源」添加下方地址，刷新后即可找到「智能音箱 Copilot」。这是独立的社区源，只包含本插件。请另行安装并启用「智能音箱」。
+
+```text
+https://raw.githubusercontent.com/deepjia/songloft-plugin-miot-copilot/main/registry.json
+```
+
+已安装且能检查更新的用户无需再订阅。
+
 ## 下载与更新
 
 [下载最新版 miot-copilot.jsplugin.zip](https://github.com/deepjia/songloft-plugin-miot-copilot/releases/latest/download/miot-copilot.jsplugin.zip) · [发布记录](https://github.com/deepjia/songloft-plugin-miot-copilot/releases)
@@ -12,7 +22,7 @@
 
 ## 安装与试用
 
-1. 上传 `dist/miot-copilot.jsplugin.zip`，启用插件。先在 MIoT 的「设备设置」中勾选音箱，开启对话监听。由 Copilot 统一回答时，建议关闭 MIoT 的 AI 对话。连接页提供逐步说明。
+1. 通过插件商店安装或上传 `miot-copilot.jsplugin.zip`，启用插件。先在 MIoT 的「设备设置」中勾选音箱，开启对话监听。由 Copilot 统一回答时，建议关闭 MIoT 的 AI 对话。连接页提供逐步说明。
 2. 打开 Copilot → 连接 → 连接 Webhook。仅为本插件添加一个回环地址，重复连接不会重复添加。同一插件实例的地址依赖宿主提供的基础 URL。删除插件前手动断开，避免遗留回调。
 3. 保持观察模式，向小爱说话，刷新概览查看原话、回答、判断理由和耗时。调试页可直接输入模拟问答。对话及判断结果保留最近 60 条，清空记录也会取消待确认操作。
 4. 在连接页选择 Responses 或 Chat Completions，填写根地址（以 /v1 结尾）、模型和密钥。思考强度选「跟随模型默认值」时不发送参数。旧版 HY4 升级保留 no_think，可按需切换 high。腾讯云 HY4 Flash 的 Responses 接口可用 none 或 no_think 关闭思考，Chat 的 reasoning_effort 选择 no_think。Responses 使用 reasoning.effort 和 web_search，Chat 使用 reasoning_effort 和 web_search_options。联网和档位支持取决于供应商。默认保留「请问」「问一下」给 MIoT。若让 Copilot 接管这些词，先关闭 MIoT 自带问答或去掉冲突词，再把词从保留列表移到唤醒词。避免同时启用另一个控制桥。

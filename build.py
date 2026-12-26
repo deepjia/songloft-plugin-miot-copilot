@@ -7,11 +7,11 @@ entry = b'(()=>{\n"use strict";\n'+ b'\n'.join((base/(name+'.js')).read_bytes() 
 manifest['entryHash'] = hashlib.sha256(entry).hexdigest()
 dest = base/'dist'/'miot-copilot.jsplugin.zip'
 dest.parent.mkdir(exist_ok=True)
-files = {'main.js':entry, 'static/'+manifest['icon']:(base/'icon.svg').read_bytes(),
+files = {'main.js':entry, 'static/'+manifest['icon']:(base/'static'/manifest['icon']).read_bytes(),
          'static/material-icons.LICENSE':(base/'material-icons.LICENSE').read_bytes()}
 # The host serves JS/CSS as immutable for one year, even across upgrades.
 html=(base/'static/index.html').read_text()
-html=html.replace('__ICON__',(base/'icon.svg').read_text().strip())
+html=html.replace('__ICON__',(base/'static'/manifest['icon']).read_text().strip())
 for name in ['static/app.js','static/style.css']:
     content=(base/name).read_bytes()
     if name=='static/app.js':

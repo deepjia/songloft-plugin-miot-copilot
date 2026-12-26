@@ -1,0 +1,6 @@
+{
+  "name": "deepjia · 智能音箱 Copilot",
+  "plugins": [
+    "https://raw.githubusercontent.com/deepjia/songloft-plugin-miot-copilot/main/plugin.json"
+  ]
+}
