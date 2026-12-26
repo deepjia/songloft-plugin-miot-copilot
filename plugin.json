@@ -1,7 +1,7 @@
 {
   "name": "智能音箱 Copilot",
   "version": "0.3.7",
-  "description": "配合“智能音箱”插件 https://github.com/songloft-org/songloft-plugin-miot 使用。小爱优先，按需接管问答与 Home Assistant 任务，支持只观察不执行。",
+  "description": "调用你配置的 AI 大语言模型回答问题，查询和控制已授权的 Home Assistant 设备。可用唤醒词主动提问，也可在小爱明确表示无法处理时自动接管。支持仅观察模式。配合“智能音箱”插件 https://github.com/songloft-org/songloft-plugin-miot 使用。",
   "author": "deepjia",
   "entryPath": "miot-copilot",
   "main": "main.js",

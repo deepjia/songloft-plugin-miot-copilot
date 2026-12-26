@@ -1,6 +1,10 @@
 # 智能音箱 Copilot
 
-`songloft-plugin-miot-copilot` 是 Songloft 的 WebView 插件。依赖「智能音箱」MIoT 的对话监听和播报接口。无需另启进程。开发环境为 Songloft 2.13.17 和 MIoT 2026.12.26.0。
+调用你配置的 AI 大语言模型回答问题，查询和控制已授权的 Home Assistant 设备。可用唤醒词主动提问，也可在小爱明确表示无法处理时自动接管。
+
+例如，说「管家，家里哪些窗户没关？」时，Copilot 会调用大语言模型理解问题，通过 Home Assistant 查询已授权的门窗传感器，再让音箱播报答案。默认观察模式只记录判断结果，不调用模型、不播报、不控制设备。
+
+这是 Songloft 的 WebView 插件，依赖[“智能音箱”插件](https://github.com/songloft-org/songloft-plugin-miot)提供对话监听和播报接口。无需另启进程。开发环境为 Songloft 2.13.17 和 MIoT 2026.12.26.0。
 
 图标沿用「智能音箱」的配色，参考 Google Material Symbols 音箱图形，调整轮廓并添加 AI 标记。许可见 [material-icons.LICENSE](material-icons.LICENSE)。
 
