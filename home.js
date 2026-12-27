@@ -65,7 +65,9 @@ function joinCatalog(states,{reg,areas,devices},selected,bindings){
     const source=e?.unique_id?domain+':'+e.platform+':'+e.unique_id:e?.id?domain+':'+e.id:id
     const key='ha'+crypto.md5(source).slice(0,12)
     const item={id,name:v.attributes.friendly_name||id,room:area.get(e?.area_id||room.get(e?.device_id))||'',
-      unclassified:!e?.platform,native:/^(xiaomi_home|xiaomi_miot|xiaomi_miio|xiaomi_aqara)$/.test(e?.platform||''),canWrite:writable.test(id)}
+      aliases:Array.isArray(e?.aliases)?e.aliases.filter(a=>typeof a==='string'):[],
+      unclassified:!e?.platform,native:/^(xiaomi_home|xiaomi_miot|xiaomi_miio|xiaomi_aqara|miot|xiaomi-home)$/.test(e?.platform||''),canWrite:writable.test(id)}
+    if(['bemfa_cloud','bemfa'].includes(e?.platform))item.bemfa='集成'
     if(index.has(key))index.set(key,null);else index.set(key,item)
     return item
   })
@@ -76,6 +78,7 @@ function joinCatalog(states,{reg,areas,devices},selected,bindings){
     if(!match&&direct){match=list.find(e=>e.id===direct);method='实体 ID'}
     if(!match&&bindings[value]){match=list.find(e=>e.id===bindings[value]);method='手动'}
     if(!match&&named.length===1){match=named[0];method='名称推测'}
+    if(!match)for(const candidate of named)candidate.possibleBemfa=true
     if(match){match.bemfa=method;match.alias=label.replace(/\s*\([a-z_]+\.\w+\)$/,'')}
     return {value,label,id:match?.id||'',method:match?method:'待确认'}
   })
@@ -106,7 +109,7 @@ function validatePlan(c,r,steps,live){
   if(!writeIntent(r,c)||r.kind!=='home'||!Array.isArray(steps)||!steps.length||steps.length>12)throw Error('不允许执行此计划')
   const seen=new Set()
   return steps.map(({id,action,temperature})=>{
-    if(typeof id!=='string'||!writable.test(id)||!c.read.includes(id)||!c.write.includes(id)||seen.has(id))throw Error('计划中包含重复或未授权的设备')
+    if(typeof id!=='string'||!writable.test(id)||!c.read.includes(id)||!c.write.includes(id)||(r.targets&&!r.targets.includes(id))||seen.has(id))throw Error('计划中包含重复或未授权的设备')
     seen.add(id)
     const v=live.get(id)
     if(!v||['unknown','unavailable'].includes(v.state))throw Error('需先查询有效状态')

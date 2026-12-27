@@ -9,13 +9,14 @@
 <div id="logs"></div></section>
 <section id="routing" hidden>
 <h2>何时接管</h2><article>
-<label>工作模式<select id="mode"><option value="observe">观察模式 · 仅记录</option><option value="wake">仅唤醒词</option><option value="fallback">仅自动兜底</option><option value="both">唤醒词 + 自动兜底</option></select></label>
+<label>工作模式<select id="mode"><option value="observe">观察模式 · 仅记录</option><option value="wake">仅唤醒词</option><option value="fallback">仅自动兜底</option><option value="both">唤醒词 + 自动兜底</option><option value="entity">智能接管 · HA 实体匹配</option></select></label>
 <div class="explain" id="modeHelp"></div>
-<details class="guide"><summary>四种模式有什么区别？</summary><div id="modeList">
+<details class="guide"><summary>五种模式有什么区别？</summary><div id="modeList">
 <b>观察模式</b><p>只记录判断结果。即使叫了「管家」或者小爱答不上来，Copilot 也不会出声。</p>
 <b>仅唤醒词</b><p>只有你主动叫「管家」才回答。普通问题即使小爱不会，也留给小爱。</p>
 <b>仅自动兜底</b><p>普通问题遇到小爱明确说不会时才补答。带唤醒词的指令会跳过。能否控制设备由下方的控制策略决定。</p>
 <b>唤醒词 + 自动兜底</b><p>叫「管家」直接接管，没叫时只在小爱明确失败后接管。</p>
+<b>智能接管 · HA 实体匹配</b><p>保留唤醒词和自动兜底。说出已授权的 HA 实体名称或别名，且它不属于小米或 Bemfa 时，即使小爱没说「不会」，也会交给大语言模型。小爱已执行、同名不明确或来源不明时不主动接管。</p>
 </div></details>
 <p>离开观察模式后，接管的问题会发给配置的模型。家庭请求还会携带授权设备的名称、房间和所查询的状态。原生操作可能仍由小爱执行。</p>
 <label>主动唤醒词<input id="wake"></label><label>保留不接管的前缀<input id="ignore"></label>
@@ -23,7 +24,7 @@
 <label>小爱回答中明确表示失败的短语<textarea id="failures" rows="3"></textarea></label>
 <p>小爱可能已执行时跳过。天气、音乐和闹钟等原生指令不自动接管。</p>
 </article><h2>如何控制设备</h2><article>
-<p>工作模式决定何时接管。接管后，以下策略只作用于设备页允许控制的实体。</p><label>主动唤醒时<select id="wakeControl"><option value="read">仅查询</option><option value="confirm">确认后执行</option><option value="direct">直接执行</option></select></label><label>自动兜底时<select id="fallbackControl"><option value="read">仅查询</option><option value="confirm">确认后执行</option><option value="direct">直接执行</option></select></label>
+<p>工作模式决定何时接管。接管后，以下策略只作用于设备页允许控制的实体。</p><label>主动唤醒时<select id="wakeControl"><option value="read">仅查询</option><option value="confirm">确认后执行</option><option value="direct">直接执行</option></select></label><label>自动兜底或实体匹配时<select id="fallbackControl"><option value="read">仅查询</option><option value="confirm">确认后执行</option><option value="direct">直接执行</option></select></label>
 <div id="controlNote" class="explain"></div>
 <p>仅查询时不会发指令。确认后执行需要开启播报，并在同一音箱 30 秒内说「<span id="confirmPhrase"></span>」。仅自动兜底模式也能确认。</p>
 <p>直接执行会跳过语音确认。请先排除高风险开关和可能触发其他自动化的实体。</p>
@@ -74,10 +75,12 @@
 <div id="labMenu"><h2>想测试哪种情况？</h2>
 <button id="manual" class="labChoice"><strong>测试唤醒词</strong><span>直接叫 Copilot，只需输入你说的话。</span></button>
 <button id="auto" class="labChoice"><strong>测试小爱兜底</strong><span>对比小爱已执行、不会处理、没有回答时的结果。</span></button>
-<p>两项测试都使用已保存的规则，不会改变工作模式。</p></div>
+<button id="entityTrial" class="labChoice"><strong>测试智能接管</strong><span>只输入设备指令，检查是否匹配到不属于小米或 Bemfa 的 HA 实体。</span></button>
+<p>唤醒词和兜底按已保存的模式测试。实体匹配可以单独试用，不改变工作模式。</p></div>
 <div id="labDetail" hidden>
 <button id="backLab">‹ 返回测试选择</button>
 <h2 id="labTitle"></h2><p id="labMode"></p>
+<article id="entityPanel" hidden><label>不带唤醒词的设备指令<textarea rows="2" id="entityQ" placeholder="例如，书房阅读灯开着吗？"></textarea></label><p>使用已同步的设备和权限。模拟小爱没有回答，仅在本地匹配，不调用模型或控制设备。</p></article>
 <article id="wakePanel"><label>带唤醒词的完整指令<textarea rows="2" id="wakeQ"></textarea></label><p id="qTip"></p></article>
 <div id="fallbackPanel">
 <article><label>① 你对音箱说了什么？<textarea rows="2" id="q">家里哪些窗户没关</textarea></label></article>

@@ -447,3 +447,61 @@ test('a registered webhook does not imply the speaker monitor is running',async(
   assert.equal(status.monitor,false)
   assert.equal(status.speakers,0)
 })
+
+test('HA entity mode matches a unique name, alias or room with no failure phrase',()=>{
+  const e={id:'light.book',name:'阅读灯',aliases:['阅览台灯'],room:'书房'}
+  const cfg={...c.defaults,mode:'entity',read:[e.id],write:[e.id],fallbackControl:'direct'}
+  const run=(q,answer='',list=[e])=>c.route(cfg,{q,answer},list)
+  for(const q of ['书房的阅读灯开着吗','打开阅览台灯','阅读灯']){
+    const r=run(q)
+    assert.equal(r.kind,'home')
+    assert.deepEqual([...r.targets],[e.id])
+    assert.equal(r.explicit,false)
+  }
+  assert.equal(run('打开阅读灯','我没听清').kind,'home')
+  for(const a of ['好的','打开了','灯关了，风扇暂不支持','设备离线','哪一个？'])assert.equal(run('打开阅读灯',a).kind,'skip')
+  for(const q of ['请问阅读灯','播放阅读灯','十点提醒我关阅读灯','打开空调'])assert.equal(run(q).kind,'skip')
+  for(const extra of [{native:true},{bemfa:'Topic'},{bemfa:'名称推测'},{unclassified:true},{possibleBemfa:true},{id:'light.denied'}])
+    assert.equal(run('打开阅读灯','',[{...e,...extra}]).kind,'skip')
+  const both=[e,{id:'light.other',name:'阅读灯',native:true,room:'卧室'}]
+  assert.equal(run('阅读灯','',both).kind,'skip')
+  assert.equal(run('书房阅读灯','',both).kind,'home')
+  assert.equal(run('卧室阅读灯','',both).kind,'skip')
+  assert.equal(run('打开书房阅读灯和卧室阅读灯','',both).kind,'skip')
+  assert.equal(run('管家，打开卧室阅读灯','',both).explicit,true)
+  assert.equal(run('卧室阅读灯','暂不支持',both).kind,'home')
+  assert.equal(c.route({...cfg,mode:'both'},{q:'阅读灯'},[e]).kind,'skip')
+})
+test('entity selection restricts the plan even when other devices allow direct control',()=>{
+  const cfg={...c.defaults,mode:'entity',read:['light.a','light.b'],write:['light.a','light.b'],fallbackControl:'direct'}
+  const r=c.route(cfg,{q:'打开书房台灯'},[{id:'light.a',name:'书房台灯'}])
+  const live=new Map(cfg.read.map(id=>[id,{state:'off'}]))
+  assert.throws(()=>c.validatePlan(cfg,r,[{id:'light.b',action:'turn_on'}],live),/未授权/)
+  assert.equal(c.validatePlan(cfg,r,[{id:'light.a',action:'turn_on'}],live).length,1)
+})
+test('entity trial is local even when preview is requested, without changing saved mode',async()=>{
+  const x=runtime()
+  await x.onInit()
+  x.run("catalog.list=[{id:'light.a',name:'书房台灯'}]")
+  await x.save({mode:'both',sources:{native:'deny',bemfa:'deny',other:'read'}})
+  const r=JSON.parse((await x.onHTTPRequest({path:'/test',method:'POST',body:{q:'书房台灯',scenario:'entity',preview:true}})).body)
+  assert.equal(r.kind,'home');assert.equal(r.calls,0);assert.equal(x.publicState().settings.mode,'both')
+  await x.save({mode:'entity'})
+  await x.onInit()
+  assert.equal(x.publicState().settings.mode,'entity')
+})
+test('HA names and platform detection distinguish Xiaomi and Bemfa from other entities',()=>{
+  const platforms=['xiaomi_home','xiaomi_miot','miot','mqtt','zha']
+  const reg=platforms.map((platform,i)=>({platform,entity_id:'light.l'+i,aliases:['台灯'+i]}))
+  const states=reg.map((e,i)=>({entity_id:e.entity_id,attributes:{friendly_name:'灯具'+i}}))
+  const {list}=c.joinCatalog(states,{reg,areas:[],devices:[]},[{label:'台灯3 (light.l3)',value:'fixture'}],{})
+  const cfg={...c.defaults,mode:'entity',read:list.map(e=>e.id)}
+  for(let i=0;i<5;i++)assert.equal(c.route(cfg,{q:'打开台灯'+i},list).kind,i===4?'home':'skip')
+})
+test('native task words inside an entity name are distinct from a reminder about it',()=>{
+  const list=[{id:'sensor.indoor',name:'室内空气温度'}]
+  const cfg={...c.defaults,mode:'entity',read:['sensor.indoor']}
+  assert.equal(c.route(cfg,{q:'室内空气温度多少'},list).kind,'home')
+  assert.equal(c.route(cfg,{q:'明天提醒我查室内空气温度'},list).kind,'skip')
+  assert.equal(c.route(cfg,{q:'明天提醒我查室内空气温度',answer:'暂不支持'},list).kind,'skip')
+})

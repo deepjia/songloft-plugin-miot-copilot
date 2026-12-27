@@ -203,7 +203,7 @@ async function save(b){
   if(next.cueMode!=='off'&&(!next.cueText||Array.from(next.cueText).length>20))throw Error('请填写 1 至 20 字的接管提示')
   checkPolicy(next)
   if(!protocols.includes(next.protocol)||!efforts.includes(next.effort))throw Error('协议或思考强度无效')
-  if(!['observe','wake','fallback','both'].includes(next.mode)||!words(next.wake).length)throw Error('检查模式和唤醒词')
+  if(!['observe','wake','fallback','both','entity'].includes(next.mode)||!words(next.wake).length)throw Error('检查模式和唤醒词')
   for(const [url,key] of [['base','key'],['ha','token']]){
     next[url]=next[url].replace(/\/+$/,'')
     if(next[url]&&!/^https?:\/\/[\w.\-\[\]:]+(\/[\w./-]*)?$/.test(next[url]))throw Error('请填写 HTTP 或 HTTPS 地址')
@@ -252,10 +252,11 @@ globalThis.onHTTPRequest=async req=>{
       const e={q:String(b.q||''),answer:String(b.answer||''),device:b.device||cfg.devices[0]||'test',account:'test'}
       const wakeWords=words(cfg.wake)
       const missing=b.scenario==='wake'&&!wakeWords.some(w=>clean(e.q).startsWith(w))
-      const r=missing?{kind:'skip',missingWake:true,reason:'这句话开头没有唤醒词「'+wakeWords.join('」或「')+'」'}:route(cfg,e,catalog.list)
+      const trial=b.scenario==='entity'
+      const r=missing?{kind:'skip',missingWake:true,reason:'这句话开头没有唤醒词「'+wakeWords.join('」或「')+'」'}:route(trial?{...cfg,mode:'entity'}:cfg,e,catalog.list)
       const log={tools:[],calls:0}
-      if(b.preview&&r.kind!=='skip'&&cfg.mode!=='observe')log.reply=await propose(cfg,e,r,catalog.list,log,true)
-      return response({...r,...log,policy:controlPolicy(cfg,r),control:writeIntent(r,cfg)&&cfg.write.length>0&&(cfg.tts||controlPolicy(cfg,r)==='direct')})
+      if(!trial&&b.preview&&r.kind!=='skip'&&cfg.mode!=='observe')log.reply=await propose(cfg,e,r,catalog.list,log,true)
+      return response({...r,...log,policy:controlPolicy(cfg,r),control:writeIntent(r,cfg)&&cfg.write.some(id=>!r.targets||r.targets.includes(id))&&(cfg.tts||controlPolicy(cfg,r)==='direct')})
     }else return response({ok:false},404)
     return response(publicState())
   }catch(err){return response({ok:false,error:err instanceof SyntaxError?'JSON 格式错误':String(err.message).slice(0,140)},400)}
