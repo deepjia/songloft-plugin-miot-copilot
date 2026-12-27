@@ -1,6 +1,6 @@
 {
   "name": "智能音箱 Copilot",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "调用你配置的 AI 大语言模型回答问题，查询和控制已授权的 Home Assistant 设备。支持唤醒词、小爱失败兜底、按 HA 实体名称智能接管和仅观察模式。配合“智能音箱”插件 https://github.com/songloft-org/songloft-plugin-miot 使用。",
   "author": "deepjia",
   "entryPath": "miot-copilot",
@@ -19,8 +19,8 @@
   ],
   "homepage": "https://github.com/deepjia/songloft-plugin-miot-copilot",
   "updateUrl": "https://raw.githubusercontent.com/deepjia/songloft-plugin-miot-copilot/main/plugin.json",
-  "download_url": "https://github.com/deepjia/songloft-plugin-miot-copilot/releases/download/v0.3.8/miot-copilot.jsplugin.zip",
-  "entryHash": "eaf1f463bff2ccecc0ea44654cf447e55300a4deb781437e751d9434994f6afd",
-  "zipHash": "acad07a116525ea7e0d3494facb56e9b89c75629b6f8ec46ad4d9f5b3676117a",
-  "releaseSource": "8356de66f54414f8ff48d39fd8e1e8dd18f5a122"
+  "download_url": "https://github.com/deepjia/songloft-plugin-miot-copilot/releases/download/v0.3.9/miot-copilot.jsplugin.zip",
+  "entryHash": "0ee0a39136403232c75276b812a966684986f2b2d2c6ff9edf00dc9c7e5d1577",
+  "zipHash": "304c6c2f0d759bef62416d59c3e42d7e35a1060637d1cdac65313d60485401d6",
+  "releaseSource": "9ad47eeaeba115b6a2ff8e5d4fe89a27b0dd2986"
 }
